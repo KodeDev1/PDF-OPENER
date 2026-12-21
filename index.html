@@ -2,21 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#1e293b" />
-  <title>My PDF Library & Reader</title>
-  <!-- PDF.js CDN -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>PDF Viewer Pro</title>
+
+  <!-- Reliable PDF.js v3.11.174 CDN -->
   <script src="https://cloudflare.com"></script>
+
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #f1f5f9;
       --surface: #ffffff;
       --text: #0f172a;
       --muted: #64748b;
-      --border: #e2e8f0;
+      --border: #cbd5e1;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
       --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --reader-bg: #475569;
     }
 
     body.dark {
@@ -27,12 +33,59 @@
       --border: #334155;
       --primary: #3b82f6;
       --primary-hover: #60a5fa;
+      --reader-bg: #090d16;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    /* Header */
+    body {
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Buttons */
+    button, .btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s;
+      user-select: none;
+    }
+
+    button:active, .btn:active { transform: scale(0.97); }
+    button:hover, .btn:hover { background: var(--primary-hover); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    button.secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.secondary:hover { background: var(--border); }
+
+    button.danger { background: var(--danger); color: #fff; }
+    button.danger:hover { background: var(--danger-hover); }
+
+    /* Top Header */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -41,267 +94,294 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
       flex-wrap: wrap;
     }
-    .brand { font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
-    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-
-    button, .btn {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    button:hover, .btn:hover { background: var(--primary-hover); }
-    button.secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
-    button.danger { background: var(--danger); }
 
     /* Library View */
-    #library-view { flex: 1; overflow-y: auto; padding: 20px; max-width: 1100px; width: 100%; margin: 0 auto; }
-    .search-bar {
+    #library-view {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      max-width: 1100px;
       width: 100%;
-      padding: 12px 16px;
+      margin: 0 auto;
+    }
+
+    .toolbar-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .search-bar {
+      flex: 1;
+      min-width: 200px;
+      padding: 11px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 1rem;
-      margin-bottom: 20px;
+      font-size: 0.95rem;
+      outline: none;
     }
+
+    .search-bar:focus { border-color: var(--primary); }
+
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
     }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
-      transition: transform 0.15s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     }
-    .card:hover { transform: translateY(-2px); }
-    .card-title { font-weight: 600; word-break: break-word; line-height: 1.4; }
-    .card-meta { font-size: 0.8rem; color: var(--muted); }
-    .card-actions { display: flex; gap: 8px; }
-    .card-actions button { flex: 1; justify-content: center; padding: 6px 10px; font-size: 0.85rem; }
-    .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      word-break: break-word;
+      line-height: 1.35;
+    }
+
+    .card-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .card-actions button { flex: 1; padding: 8px; font-size: 0.85rem; }
+
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
+      color: var(--muted);
+      border: 2px dashed var(--border);
+      border-radius: 16px;
+      margin-top: 10px;
+    }
 
     /* Reader View */
-    #reader-view { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+    #reader-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
     .reader-toolbar {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 8px 16px;
+      padding: 8px 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
     }
+
+    .doc-title-bar {
+      font-weight: 700;
+      font-size: 0.95rem;
+      max-width: 220px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .page-jump {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .page-jump input {
+      width: 48px;
+      padding: 5px;
+      text-align: center;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 600;
+    }
+
     .canvas-container {
       flex: 1;
       overflow: auto;
       display: flex;
       justify-content: center;
       align-items: flex-start;
-      padding: 20px;
-      background: #525659;
+      padding: 16px;
+      background: var(--reader-bg);
     }
-    canvas { box-shadow: 0 4px 20px rgba(0,0,0,0.4); max-width: none; }
+
+    canvas {
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+      background: #ffffff;
+      display: block;
+    }
+
+    /* Loader & Toast */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.8);
+      color: #ffffff;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      font-weight: 600;
+      z-index: 9999;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 4px solid rgba(255,255,255,0.25);
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 10000;
+    }
+
+    #toast.show { opacity: 1; }
     input[type="file"] { display: none; }
   </style>
 </head>
 <body>
 
-  <!-- Top Header -->
-  <header>
-    <div class="brand">📚 PDF Shelf</div>
+  <div id="loader">
+    <div class="spinner"></div>
+    <div id="loader-text">Loading PDF...</div>
+  </div>
+
+  <div id="toast"></div>
+
+  <!-- Main Header -->
+  <header id="main-header">
+    <div class="brand">📕 PDF Viewer Pro</div>
     <div class="controls">
+      <button id="install-btn" class="secondary" style="display: none;">📲 Install App</button>
       <label class="btn" for="pdf-upload">+ Import PDFs</label>
-      <input type="file" id="pdf-upload" accept="application/pdf" multiple />
-      <button class="secondary" id="theme-toggle">🌓 Theme</button>
+      <input type="file" id="pdf-upload" accept="application/pdf,.pdf" multiple />
+      <button class="secondary" id="theme-toggle" title="Toggle Dark Mode">🌓</button>
     </div>
   </header>
 
-  <!-- Library Bookshelf -->
+  <!-- Library View -->
   <main id="library-view">
-    <input type="text" id="search-input" class="search-bar" placeholder="Search your saved PDFs..." />
+    <div class="toolbar-row">
+      <input type="text" id="search-input" class="search-bar" placeholder="🔍 Search your saved PDFs..." />
+      <button class="secondary" id="clear-all-btn" style="display: none;">🗑️ Clear All</button>
+    </div>
+
     <div id="pdf-grid" class="grid"></div>
-    <div id="empty-state" class="empty-state" style="display: none;">
-      <h3>Your library is empty</h3>
-      <p style="margin-top: 8px;">Click <strong>+ Import PDFs</strong> above to select all your PDFs from your phone or PC.</p>
+
+    <div id="empty-state" class="empty-state">
+      <h3>Your PDF Library is Empty</h3>
+      <p style="margin-top: 8px;">Tap <strong>+ Import PDFs</strong> above or drag & drop PDF files here.</p>
+      <p style="margin-top: 6px; font-size: 0.85rem;">All imported PDFs stay saved offline inside this app.</p>
     </div>
   </main>
 
-  <!-- Fullscreen Reader -->
+  <!-- Fullscreen PDF Reader -->
   <section id="reader-view">
     <div class="reader-toolbar">
       <button class="secondary" id="back-btn">← Library</button>
-      <div id="doc-title" style="font-weight: 600; max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></div>
+      <div class="doc-title-bar" id="doc-title">Document.pdf</div>
+
       <div class="controls">
-        <button class="secondary" id="prev-page">Prev</button>
-        <span id="page-info">1 / 1</span>
-        <button class="secondary" id="next-page">Next</button>
-        <button class="secondary" id="zoom-out">-</button>
-        <button class="secondary" id="zoom-in">+</button>
+        <button class="secondary" id="prev-page" title="Previous Page">◀</button>
+        <div class="page-jump">
+          <input type="number" id="page-input" min="1" value="1" />
+          <span id="page-total">/ 1</span>
+        </div>
+        <button class="secondary" id="next-page" title="Next Page">▶</button>
+      </div>
+
+      <div class="controls">
+        <button class="secondary" id="zoom-out" title="Zoom Out">−</button>
+        <span id="zoom-level" style="font-size: 0.85rem; font-weight: 700; min-width: 44px; text-align: center;">100%</span>
+        <button class="secondary" id="zoom-in" title="Zoom In">+</button>
+        <button class="secondary" id="fit-width" title="Fit to Screen Width">Fit</button>
+        <button class="secondary" id="reader-theme-toggle" title="Toggle Dark Mode">🌓</button>
       </div>
     </div>
-    <div class="canvas-container">
+
+    <div class="canvas-container" id="canvas-container">
       <canvas id="pdf-canvas"></canvas>
     </div>
   </section>
 
   <script>
-    // Configure PDF.js worker
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
-
-    // IndexedDB Setup for Persistent Storage
-    const DB_NAME = 'PDFReaderAppDB';
-    const STORE_NAME = 'pdfs';
-    let db;
-
-    function initDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = (e) => {
-          const database = e.target.result;
-          if (!database.objectStoreNames.contains(STORE_NAME)) {
-            database.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
-          }
-        };
-        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
-        req.onerror = (e) => reject(e);
-      });
-    }
-
-    function savePDF(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const tx = db.transaction(STORE_NAME, 'readwrite');
-          const store = tx.objectStore(STORE_NAME);
-          store.add({
-            name: file.name,
-            size: (file.size / (1024 * 1024)).toFixed(2) + ' MB',
-            added: new Date().toLocaleDateString(),
-            lastPage: 1,
-            data: reader.result
-          });
-          tx.oncomplete = () => resolve();
-          tx.onerror = (e) => reject(e);
-        };
-        reader.readAsArrayBuffer(file);
-      });
-    }
-
-    function getAllPDFs() {
-      return new Promise((resolve) => {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const store = tx.objectStore(STORE_NAME);
-        const req = store.getAll();
-        req.onsuccess = () => resolve(req.result);
-      });
-    }
-
-    function updateLastPage(id, pageNum) {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
-      const req = store.get(id);
-      req.onsuccess = () => {
-        const item = req.result;
-        if (item) {
-          item.lastPage = pageNum;
-          store.put(item);
-        }
-      };
-    }
-
-    function deletePDF(id) {
-      return new Promise((resolve) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).delete(id);
-        tx.oncomplete = () => resolve();
-      });
-    }
-
-    // UI & Library Logic
-    let allDocs = [];
-    const grid = document.getElementById('pdf-grid');
-    const emptyState = document.getElementById('empty-state');
-    const searchInput = document.getElementById('search-input');
-
-    async function renderLibrary(filter = '') {
-      allDocs = await getAllPDFs();
-      const filtered = allDocs.filter(d => d.name.toLowerCase().includes(filter.toLowerCase()));
-      grid.innerHTML = '';
-
-      if (filtered.length === 0) {
-        emptyState.style.display = 'block';
-        return;
+    (function () {
+      // 1. Setup PDF.js Worker
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cloudflare.com";
       }
-      emptyState.style.display = 'none';
 
-      filtered.forEach(doc => {
-        const card = document.createElement('div');
-        card.className = 'card';
-        card.innerHTML = `
-          <div>
-            <div class="card-title">📄 ${doc.name}</div>
-            <div class="card-meta" style="margin-top:6px;">${doc.size} • Page ${doc.lastPage}</div>
-          </div>
-          <div class="card-actions">
-            <button onclick="openReader(${doc.id})">Read</button>
-            <button class="danger" onclick="removeDoc(${doc.id})">Delete</button>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-    }
-
-    document.getElementById('pdf-upload').addEventListener('change', async (e) => {
-      const files = Array.from(e.target.files);
-      for (const file of files) {
-        if (file.type === 'application/pdf') {
-          await savePDF(file);
-        }
-      }
-      e.target.value = '';
-      renderLibrary(searchInput.value);
-    });
-
-    searchInput.addEventListener('input', (e) => renderLibrary(e.target.value));
-
-    window.removeDoc = async (id) => {
-      await deletePDF(id);
-      renderLibrary(searchInput.value);
-    };
-
-    // PDF Reader State
-    let currentPdf = null;
-    let currentDocId = null;
-    let pageNum = 1;
-    let scale = 1.2;
-    const canvas = document.getElementById('pdf-canvas');
-    const ctx = canvas.getContext('2d');
-
-    window.openReader = async (id) => {
-      const doc = allDocs.find(d => d.id === id);
-      if (!doc) return;
-
-      currentDocId = id;
-      pageNum = doc.lastPage || 1;
-      document.getElementById('doc-title').textContent = doc.name;
-      document.getElementById('library-view').style.display = 'none';
-
+      // 2. Dynamic Manifest Injection (Enables "Install App" & "Open With" on HTTPS)
+      const manifestData = {
+        name: "PDF Viewer Pro",
+        short_name: "PDF Viewer",
+        start_url: location.href,
+        display: "standalone",
+        background_color: "#0f172a",
+        theme_color: "#2563eb",
+        icons: [
